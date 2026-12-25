@@ -1,0 +1,12 @@
+{
+  "name": "Pawan Digital Learning",
+  "short_name": "Pawan Learning",
+  "description": "Learn, Practice, Achieve",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f8fd",
+  "theme_color": "#101a3a",
+  "icons": [
+    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
