@@ -124,22 +124,41 @@ $("refreshAdmin").addEventListener("click", loadAdminData);
 
 $("admissionForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const form = new FormData(event.currentTarget);
+
+  const formElement = event.currentTarget;
+  const form = new FormData(formElement);
   const payload = Object.fromEntries(form.entries());
+
   payload.student_id = currentUser.id;
   payload.status = "pending";
+
   const message = $("admissionMessage");
-  const submit = event.currentTarget.querySelector("button[type=submit]");
+  const submit = formElement.querySelector("button[type=submit]");
+
   submit.disabled = true;
+
   try {
-    const { error } = await supabase.from("admissions").insert(payload);
+    const { error } = await supabase
+      .from("admissions")
+      .insert(payload);
+
     if (error) throw error;
-    message.textContent = "आपका आवेदन सफलतापूर्वक जमा हो गया है। Admin की समीक्षा के बाद स्थिति यहाँ दिखेगी।";
+
+    message.textContent =
+      "आपका आवेदन सफलतापूर्वक जमा हो गया है। Admin की समीक्षा के बाद स्थिति यहाँ दिखेगी।";
+
     message.style.color = "#26845f";
-    event.currentTarget.reset();
+
+    formElement.reset();
+
     await loadMyAdmission();
-  } catch (error) { message.textContent = error.message; message.style.color = "#c64e58"; }
-  finally { submit.disabled = false; }
+
+  } catch (error) {
+    message.textContent = error.message;
+    message.style.color = "#c64e58";
+  } finally {
+    submit.disabled = false;
+  }
 });
 async function loadMyAdmission() {
   const { data, error } = await supabase.from("admissions").select("*").eq("student_id", currentUser.id).order("created_at", { ascending: false }).limit(1);
