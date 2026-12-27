@@ -122,51 +122,65 @@
     </div>
   </div>
 
-  <!-- ADMIN STUDY MATERIAL UPLOAD -->
-  <div class="panel">
-    <div class="panel-head">
-      <div>
-        <h2>📚 Study Material Upload</h2>
-        <p>विद्यार्थियों के लिए PDF और Notes अपलोड करें।</p>
-      </div>
+<!-- ADMIN STUDY MATERIAL UPLOAD -->
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>📚 Study Material Upload</h2>
+      <p>Notes और Test अलग-अलग अपलोड करें।</p>
+    </div>
+  </div>
+
+  <form id="adminMaterialForm" class="form-grid">
+
+    <label>सामग्री का नाम *
+      <input id="materialTitle" required placeholder="जैसे गणित अध्याय 1" />
+    </label>
+
+    <label>सामग्री का प्रकार *
+      <select id="materialType" required>
+        <option value="notes">Notes Upload</option>
+        <option value="test">Test Upload</option>
+      </select>
+    </label>
+
+    <label>कक्षा / कोर्स *
+      <select id="materialCourse" required>
+        <option value="">चुनें</option>
+        <option>कक्षा 9</option>
+        <option>कक्षा 10</option>
+        <option>कक्षा 11</option>
+        <option>कक्षा 12</option>
+        <option>CTET Paper-I</option>
+        <option>CTET Paper-II</option>
+        <option>UPTET Paper-I</option>
+        <option>UPTET Paper-II</option>
+        <option>अन्य प्रतियोगी परीक्षा</option>
+      </select>
+    </label>
+
+    <label>विषय *
+      <select id="materialSubject" required>
+        <option value="">पहले कक्षा / कोर्स चुनें</option>
+      </select>
+    </label>
+
+    <label class="span-two">विवरण
+      <input id="materialDescription" placeholder="सामग्री के बारे में जानकारी" />
+    </label>
+
+    <label class="span-two">PDF / Document फाइल *
+      <input id="materialFile" type="file"
+        accept=".pdf,.doc,.docx,.ppt,.pptx" required />
+    </label>
+
+    <div class="span-two">
+      <button class="btn btn-primary" type="submit">Upload Material ↑</button>
+      <p id="materialUploadMessage" class="message"></p>
     </div>
 
-    <form id="adminMaterialForm" class="form-grid">
-      <label>सामग्री का नाम *
-        <input id="materialTitle" required placeholder="जैसे गणित अध्याय 1 नोट्स" />
-      </label>
-
-      <label>कक्षा / कोर्स *
-        <select id="materialCourse" required>
-          <option value="">चुनें</option>
-          <option>कक्षा 9</option>
-          <option>कक्षा 10</option>
-          <option>कक्षा 11</option>
-          <option>कक्षा 12</option>
-          <option>CTET</option>
-          <option>UPTET</option>
-          <option>अन्य प्रतियोगी परीक्षा</option>
-        </select>
-      </label>
-
-      <label>विषय *
-        <input id="materialSubject" required placeholder="जैसे गणित, विज्ञान, हिंदी" />
-      </label>
-
-      <label>विवरण
-        <input id="materialDescription" placeholder="सामग्री के बारे में जानकारी" />
-      </label>
-
-      <label class="span-two">PDF / Notes फाइल *
-        <input id="materialFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" required />
-      </label>
-
-      <div class="span-two">
-        <button class="btn btn-primary" type="submit">Upload Material ↑</button>
-        <p id="materialUploadMessage" class="message"></p>
-      </div>
-    </form>
-  </div>
+  </form>
+</div>
 
   <!-- ADMIN MATERIAL LIST -->
   <div class="panel">
