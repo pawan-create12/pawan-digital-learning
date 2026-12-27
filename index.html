@@ -11,95 +11,269 @@
   <title>Pawan Digital Learning</title>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Pawan Digital Learning Home">
-        <span class="brand-mark">PD</span>
-        <span><b>PAWAN</b><small>DIGITAL LEARNING</small></span>
-      </a>
-      <div class="top-actions">
-        <span class="live-pill"><i></i> ONLINE LEARNING</span>
-        <button id="logoutBtn" class="btn btn-ghost hidden">Logout</button>
-      </div>
-    </header>
+<div class="app-shell">
 
-    <main>
-      <section id="welcomeView" class="hero-grid">
-        <div class="hero-copy">
-          <span class="eyebrow">LEARN • PRACTICE • ACHIEVE</span>
-          <h1>आपकी सफलता की<br><em>नई शुरुआत।</em></h1>
-          <p>कक्षा 9 से 12 और प्रतियोगी परीक्षाओं की तैयारी के लिए आपका डिजिटल लर्निंग प्लेटफॉर्म।</p>
-          <div class="hero-actions">
-            <button class="btn btn-primary" data-open="student">विद्यार्थी लॉगिन <span>→</span></button>
-            <button class="btn btn-outline" data-open="admin">Admin Login</button>
-          </div>
-          <div class="trust-row"><span>✓ सुरक्षित अकाउंट</span><span>✓ ऑनलाइन एडमिशन</span><span>✓ आपकी अपनी लर्निंग स्पेस</span></div>
-        </div>
-        <div class="hero-art">
-          <div class="orb orb-one"></div><div class="orb orb-two"></div>
-          <div class="study-card">
-            <div class="study-top"><span class="mini-logo">PD</span><span class="status">● LIVE LEARNING</span></div>
-            <div class="book-stack"><div class="book b1">MATHS</div><div class="book b2">SCIENCE</div><div class="book b3">SUCCESS</div></div>
-            <div class="study-caption"><b>आपका लक्ष्य, हमारी दिशा।</b><small>Study • Test • Progress</small></div>
-          </div>
-          <div class="float-chip chip-a">✦ Smart Learning</div><div class="float-chip chip-b">100% Online</div>
-        </div>
-      </section>
-
-      <section id="authView" class="auth-wrap hidden">
-        <button class="back-link" id="backHome">← होम पर जाएँ</button>
-        <div class="auth-card">
-          <div class="auth-heading"><span class="brand-mark">PD</span><div><h2 id="authTitle">विद्यार्थी लॉगिन</h2><p id="authSubtitle">अपने अकाउंट में प्रवेश करें</p></div></div>
-          <div class="tabs"><button class="tab active" id="loginTab">Login</button><button class="tab" id="signupTab">नया अकाउंट</button></div>
-          <form id="authForm">
-            <label id="nameLabel" class="hidden">पूरा नाम<input id="authName" autocomplete="name" placeholder="अपना पूरा नाम लिखें" /></label>
-            <label>ईमेल<input id="authEmail" type="email" required autocomplete="email" placeholder="example@email.com" /></label>
-            <label>पासवर्ड<input id="authPassword" type="password" required minlength="8" autocomplete="current-password" placeholder="कम से कम 8 अक्षर" /></label>
-            <button class="btn btn-primary full" id="authSubmit" type="submit">Login करें</button>
-          </form>
-          <p class="small-note">Admin अकाउंट केवल Owner द्वारा स्वीकृत किया जाएगा।</p>
-          <p id="authMessage" class="message" role="status"></p>
-        </div>
-      </section>
-
-      <section id="dashboardView" class="dashboard hidden">
-        <div class="dash-heading"><div><span class="eyebrow">PAWAN DIGITAL LEARNING</span><h1 id="dashTitle">Dashboard</h1><p id="dashWelcome">आपका स्वागत है।</p></div><span id="roleBadge" class="role-badge">STUDENT</span></div>
-        <div id="adminPanel" class="hidden">
-          <div class="stats-grid">
-            <div class="stat-card"><span>कुल आवेदन</span><b id="totalAdmissions">0</b><small>सभी एडमिशन आवेदन</small></div>
-            <div class="stat-card"><span>लंबित आवेदन</span><b id="pendingAdmissions">0</b><small>समीक्षा आवश्यक</small></div>
-            <div class="stat-card"><span>स्वीकृत आवेदन</span><b id="approvedAdmissions">0</b><small>Approved students</small></div>
-          </div>
-          <div class="panel">
-            <div class="panel-head"><div><h2>Admission Applications</h2><p>विद्यार्थियों के आवेदन देखें और निर्णय लें।</p></div><button id="refreshAdmin" class="btn btn-outline btn-sm">↻ Refresh</button></div>
-            <div class="table-wrap"><table><thead><tr><th>विद्यार्थी</th><th>मोबाइल</th><th>कक्षा / कोर्स</th><th>स्थिति</th><th>कार्रवाई</th></tr></thead><tbody id="admissionRows"><tr><td colspan="5" class="empty">अभी कोई आवेदन नहीं है।</td></tr></tbody></table></div>
-          </div>
-        </div>
-        <div id="studentPanel" class="hidden">
-          <div class="student-welcome"><div><span class="eyebrow">STUDENT PORTAL</span><h2 id="studentName">नमस्ते!</h2><p>अपनी पढ़ाई की यात्रा आज से शुरू करें।</p></div><div class="student-icon">✦</div></div>
-          <div class="panel admission-panel">
-            <div class="panel-head"><div><h2>ऑनलाइन एडमिशन फॉर्म</h2><p>अपनी सही जानकारी भरें। आवेदन Admin के पास जाएगा।</p></div><span class="form-tag">ADMISSION</span></div>
-            <form id="admissionForm" class="form-grid">
-              <label>विद्यार्थी का पूरा नाम *<input name="student_name" required placeholder="पूरा नाम" /></label>
-              <label>पिता का नाम *<input name="father_name" required placeholder="पिता का नाम" /></label>
-              <label>माता का नाम<input name="mother_name" placeholder="माता का नाम" /></label>
-              <label>जन्मतिथि<input name="dob" type="date" /></label>
-              <label>मोबाइल नंबर *<input name="mobile" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 अंकों का नंबर" /></label>
-              <label>WhatsApp नंबर<input name="whatsapp" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="यदि अलग हो" /></label>
-              <label>ईमेल<input name="contact_email" type="email" placeholder="ईमेल (वैकल्पिक)" /></label>
-              <label>वर्तमान कक्षा / कोर्स *<select name="course" required><option value="">चुनें</option><option>कक्षा 9</option><option>कक्षा 10</option><option>कक्षा 11</option><option>कक्षा 12</option><option>CTET</option><option>UPTET</option><option>अन्य प्रतियोगी परीक्षा</option></select></label>
-              <label>विषय<input name="subjects" placeholder="जैसे गणित, विज्ञान" /></label>
-              <label class="span-two">पूरा पता *<textarea name="address" required rows="3" placeholder="ग्राम, पोस्ट, ब्लॉक, जिला"></textarea></label>
-              <div class="span-two"><button class="btn btn-primary" type="submit">आवेदन जमा करें <span>→</span></button><p id="admissionMessage" class="message"></p></div>
-            </form>
-          </div>
-          <div class="panel"><div class="panel-head"><div><h2>मेरा एडमिशन स्टेटस</h2><p>आपके आवेदन की वर्तमान स्थिति।</p></div></div><div id="myAdmission" class="empty">अभी कोई आवेदन जमा नहीं किया गया है।</div></div>
-        </div>
-      </section>
-    </main>
-    <footer><span>© <span id="year"></span> Pawan Digital Learning</span><span>Learn • Practice • Achieve</span></footer>
+<header class="topbar">
+  <a class="brand" href="#">
+    <span class="brand-mark">PD</span>
+    <span><b>PAWAN</b><small>DIGITAL LEARNING</small></span>
+  </a>
+  <div class="top-actions">
+    <span class="live-pill"><i></i> ONLINE LEARNING</span>
+    <button id="logoutBtn" class="btn btn-ghost hidden">Logout</button>
   </div>
-  <div id="toast" class="toast" role="status"></div>
-  <script type="module" src="/app.js"></script>
+</header>
+
+<main>
+
+<section id="welcomeView" class="hero-grid">
+  <div class="hero-copy">
+    <span class="eyebrow">LEARN • PRACTICE • ACHIEVE</span>
+    <h1>आपकी सफलता की<br><em>नई शुरुआत।</em></h1>
+    <p>कक्षा 9 से 12 और प्रतियोगी परीक्षाओं की तैयारी के लिए आपका डिजिटल लर्निंग प्लेटफॉर्म।</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" data-open="student">विद्यार्थी लॉगिन →</button>
+      <button class="btn btn-outline" data-open="admin">Admin Login</button>
+    </div>
+    <div class="trust-row">
+      <span>✓ सुरक्षित अकाउंट</span>
+      <span>✓ ऑनलाइन एडमिशन</span>
+      <span>✓ आपकी अपनी लर्निंग स्पेस</span>
+    </div>
+  </div>
+  <div class="hero-art">
+    <div class="orb orb-one"></div>
+    <div class="orb orb-two"></div>
+    <div class="study-card">
+      <div class="study-top"><span class="mini-logo">PD</span><span class="status">● LIVE LEARNING</span></div>
+      <div class="book-stack">
+        <div class="book b1">MATHS</div>
+        <div class="book b2">SCIENCE</div>
+        <div class="book b3">SUCCESS</div>
+      </div>
+      <div class="study-caption"><b>आपका लक्ष्य, हमारी दिशा।</b><small>Study • Test • Progress</small></div>
+    </div>
+    <div class="float-chip chip-a">✦ Smart Learning</div>
+    <div class="float-chip chip-b">100% Online</div>
+  </div>
+</section>
+
+<section id="authView" class="auth-wrap hidden">
+  <button class="back-link" id="backHome">← होम पर जाएँ</button>
+  <div class="auth-card">
+    <div class="auth-heading">
+      <span class="brand-mark">PD</span>
+      <div>
+        <h2 id="authTitle">विद्यार्थी लॉगिन</h2>
+        <p id="authSubtitle">अपने अकाउंट में प्रवेश करें</p>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="loginTab">Login</button>
+      <button class="tab" id="signupTab">नया अकाउंट</button>
+    </div>
+    <form id="authForm">
+      <label id="nameLabel" class="hidden">पूरा नाम
+        <input id="authName" autocomplete="name" placeholder="अपना पूरा नाम लिखें" />
+      </label>
+      <label>ईमेल
+        <input id="authEmail" type="email" required autocomplete="email" placeholder="example@email.com" />
+      </label>
+      <label>पासवर्ड
+        <input id="authPassword" type="password" required minlength="8" autocomplete="current-password" placeholder="कम से कम 8 अक्षर" />
+      </label>
+      <button class="btn btn-primary full" id="authSubmit" type="submit">Login करें</button>
+    </form>
+    <p class="small-note">Admin अकाउंट केवल Owner द्वारा स्वीकृत किया जाएगा।</p>
+    <p id="authMessage" class="message" role="status"></p>
+  </div>
+</section>
+
+<section id="dashboardView" class="dashboard hidden">
+
+<div class="dash-heading">
+  <div>
+    <span class="eyebrow">PAWAN DIGITAL LEARNING</span>
+    <h1 id="dashTitle">Dashboard</h1>
+    <p id="dashWelcome">आपका स्वागत है।</p>
+  </div>
+  <span id="roleBadge" class="role-badge">STUDENT</span>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" class="hidden">
+
+  <div class="stats-grid">
+    <div class="stat-card"><span>कुल आवेदन</span><b id="totalAdmissions">0</b><small>सभी एडमिशन आवेदन</small></div>
+    <div class="stat-card"><span>लंबित आवेदन</span><b id="pendingAdmissions">0</b><small>समीक्षा आवश्यक</small></div>
+    <div class="stat-card"><span>स्वीकृत आवेदन</span><b id="approvedAdmissions">0</b><small>Approved students</small></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div><h2>Admission Applications</h2><p>विद्यार्थियों के आवेदन देखें और निर्णय लें।</p></div>
+      <button id="refreshAdmin" class="btn btn-outline btn-sm">↻ Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>विद्यार्थी</th><th>मोबाइल</th><th>कक्षा / कोर्स</th><th>स्थिति</th><th>कार्रवाई</th></tr></thead>
+        <tbody id="admissionRows"><tr><td colspan="5" class="empty">अभी कोई आवेदन नहीं है।</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ADMIN STUDY MATERIAL UPLOAD -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>📚 Study Material Upload</h2>
+        <p>विद्यार्थियों के लिए PDF और Notes अपलोड करें।</p>
+      </div>
+    </div>
+
+    <form id="adminMaterialForm" class="form-grid">
+      <label>सामग्री का नाम *
+        <input id="materialTitle" required placeholder="जैसे गणित अध्याय 1 नोट्स" />
+      </label>
+
+      <label>कक्षा / कोर्स *
+        <select id="materialCourse" required>
+          <option value="">चुनें</option>
+          <option>कक्षा 9</option>
+          <option>कक्षा 10</option>
+          <option>कक्षा 11</option>
+          <option>कक्षा 12</option>
+          <option>CTET</option>
+          <option>UPTET</option>
+          <option>अन्य प्रतियोगी परीक्षा</option>
+        </select>
+      </label>
+
+      <label>विषय *
+        <input id="materialSubject" required placeholder="जैसे गणित, विज्ञान, हिंदी" />
+      </label>
+
+      <label>विवरण
+        <input id="materialDescription" placeholder="सामग्री के बारे में जानकारी" />
+      </label>
+
+      <label class="span-two">PDF / Notes फाइल *
+        <input id="materialFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" required />
+      </label>
+
+      <div class="span-two">
+        <button class="btn btn-primary" type="submit">Upload Material ↑</button>
+        <p id="materialUploadMessage" class="message"></p>
+      </div>
+    </form>
+  </div>
+
+  <!-- ADMIN MATERIAL LIST -->
+  <div class="panel">
+    <div class="panel-head">
+      <div><h2>Uploaded Study Materials</h2><p>अपलोड की गई सामग्री।</p></div>
+      <button id="refreshMaterials" class="btn btn-outline btn-sm">↻ Refresh</button>
+    </div>
+    <div id="adminMaterialsList" class="empty">अभी कोई सामग्री अपलोड नहीं हुई है।</div>
+  </div>
+
+</div>
+
+<!-- STUDENT PANEL -->
+<div id="studentPanel" class="hidden">
+
+  <div class="student-welcome">
+    <div>
+      <span class="eyebrow">STUDENT PORTAL</span>
+      <h2 id="studentName">नमस्ते!</h2>
+      <p>अपनी पढ़ाई की यात्रा आज से शुरू करें।</p>
+    </div>
+    <div class="student-icon">✦</div>
+  </div>
+
+  <div class="panel admission-panel">
+    <div class="panel-head">
+      <div><h2>ऑनलाइन एडमिशन फॉर्म</h2><p>अपनी सही जानकारी भरें। आवेदन Admin के पास जाएगा।</p></div>
+      <span class="form-tag">ADMISSION</span>
+    </div>
+
+    <form id="admissionForm" class="form-grid">
+      <label>विद्यार्थी का पूरा नाम *
+        <input name="student_name" required placeholder="पूरा नाम" />
+      </label>
+      <label>पिता का नाम *
+        <input name="father_name" required placeholder="पिता का नाम" />
+      </label>
+      <label>माता का नाम
+        <input name="mother_name" placeholder="माता का नाम" />
+      </label>
+      <label>जन्मतिथि
+        <input name="dob" type="date" />
+      </label>
+      <label>मोबाइल नंबर *
+        <input name="mobile" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 अंकों का नंबर" />
+      </label>
+      <label>WhatsApp नंबर
+        <input name="whatsapp" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="यदि अलग हो" />
+      </label>
+      <label>ईमेल
+        <input name="contact_email" type="email" placeholder="ईमेल (वैकल्पिक)" />
+      </label>
+      <label>वर्तमान कक्षा / कोर्स *
+        <select name="course" required>
+          <option value="">चुनें</option>
+          <option>कक्षा 9</option>
+          <option>कक्षा 10</option>
+          <option>कक्षा 11</option>
+          <option>कक्षा 12</option>
+          <option>CTET</option>
+          <option>UPTET</option>
+          <option>अन्य प्रतियोगी परीक्षा</option>
+        </select>
+      </label>
+      <label>विषय
+        <input name="subjects" placeholder="जैसे गणित, विज्ञान" />
+      </label>
+      <label class="span-two">पूरा पता *
+        <textarea name="address" required rows="3" placeholder="ग्राम, पोस्ट, ब्लॉक, जिला"></textarea>
+      </label>
+      <div class="span-two">
+        <button class="btn btn-primary" type="submit">आवेदन जमा करें →</button>
+        <p id="admissionMessage" class="message"></p>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div><h2>मेरा एडमिशन स्टेटस</h2><p>आपके आवेदन की वर्तमान स्थिति।</p></div>
+    </div>
+    <div id="myAdmission" class="empty">अभी कोई आवेदन जमा नहीं किया गया है।</div>
+  </div>
+
+  <!-- STUDENT STUDY MATERIAL -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>📚 Study Materials</h2>
+        <p>अपने कोर्स के Notes और PDF यहाँ पढ़ें।</p>
+      </div>
+      <button id="refreshStudentMaterials" class="btn btn-outline btn-sm">↻ Refresh</button>
+    </div>
+    <div id="studentMaterialsList" class="empty">Study Material लोड हो रहा है...</div>
+  </div>
+
+</div>
+</section>
+</main>
+
+<footer>
+  <span>© <span id="year"></span> Pawan Digital Learning</span>
+  <span>Learn • Practice • Achieve</span>
+</footer>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+<script type="module" src="/app.js"></script>
 </body>
 </html>
