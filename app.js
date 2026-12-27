@@ -113,6 +113,89 @@ $("authForm").addEventListener("submit", async event => {
   }
 });
 
+// SUBJECT LISTS
+const subjectLists = {
+  "कक्षा 9": ["गणित", "विज्ञान", "अंग्रेजी"],
+  "कक्षा 10": ["गणित", "विज्ञान", "अंग्रेजी"],
+  "कक्षा 11": ["भौतिक विज्ञान", "रसायन विज्ञान", "गणित", "अंग्रेजी"],
+  "कक्षा 12": ["भौतिक विज्ञान", "रसायन विज्ञान", "गणित", "अंग्रेजी"],
+
+  "CTET Paper-I": [
+    "बाल विकास एवं शिक्षाशास्त्र (CDP)",
+    "भाषा-I: हिंदी",
+    "भाषा-I: अंग्रेजी",
+    "भाषा-I: संस्कृत",
+    "भाषा-II: हिंदी",
+    "भाषा-II: अंग्रेजी",
+    "भाषा-II: संस्कृत",
+    "गणित",
+    "पर्यावरण अध्ययन (EVS)"
+  ],
+
+  "CTET Paper-II": [
+    "बाल विकास एवं शिक्षाशास्त्र (CDP)",
+    "भाषा-I: हिंदी",
+    "भाषा-I: अंग्रेजी",
+    "भाषा-I: संस्कृत",
+    "भाषा-II: हिंदी",
+    "भाषा-II: अंग्रेजी",
+    "भाषा-II: संस्कृत",
+    "गणित एवं विज्ञान",
+    "सामाजिक अध्ययन / सामाजिक विज्ञान"
+  ],
+
+  "UPTET Paper-I": [
+    "बाल विकास एवं शिक्षाशास्त्र (CDP)",
+    "भाषा-I: हिंदी",
+    "भाषा-I: अंग्रेजी",
+    "भाषा-I: संस्कृत",
+    "भाषा-II: हिंदी",
+    "भाषा-II: अंग्रेजी",
+    "भाषा-II: संस्कृत",
+    "गणित",
+    "पर्यावरण अध्ययन (EVS)"
+  ],
+
+  "UPTET Paper-II": [
+    "बाल विकास एवं शिक्षाशास्त्र (CDP)",
+    "भाषा-I: हिंदी",
+    "भाषा-I: अंग्रेजी",
+    "भाषा-I: संस्कृत",
+    "भाषा-II: हिंदी",
+    "भाषा-II: अंग्रेजी",
+    "भाषा-II: संस्कृत",
+    "गणित एवं विज्ञान",
+    "सामाजिक अध्ययन / सामाजिक विज्ञान"
+  ],
+
+  "अन्य प्रतियोगी परीक्षा": [
+    "सामान्य अध्ययन",
+    "हिंदी",
+    "अंग्रेजी",
+    "गणित",
+    "विज्ञान",
+    "अन्य"
+  ]
+};
+
+// DYNAMIC SUBJECT DROPDOWN
+function updateSubjectOptions() {
+  const course = $("materialCourse").value;
+  const subjectSelect = $("materialSubject");
+  const subjects = subjectLists[course] || [];
+
+  subjectSelect.innerHTML = '<option value="">विषय चुनें</option>';
+
+  subjects.forEach(subject => {
+    const option = document.createElement("option");
+    option.value = subject;
+    option.textContent = subject;
+    subjectSelect.appendChild(option);
+  });
+}
+
+$("materialCourse").addEventListener("change", updateSubjectOptions);
+
 // DASHBOARD
 async function loadDashboard(user) {
   currentUser = user;
@@ -241,104 +324,20 @@ function getMaterialUrl(filePath) {
   return data.publicUrl;
 }
 
-// ADMIN UPLOAD STUDY MATERIAL
-$("adminMaterialForm").addEventListener("submit", async event => {
-  event.preventDefault();
+// MATERIAL CARD
+function materialCard(item, admin = false) {
+  const typeLabel = item.material_type === "test" ? "📝 TEST" : "📘 NOTES";
 
-  const form = event.currentTarget;
-  const message = $("materialUploadMessage");
-  const submit = form.querySelector('button[type="submit"]');
-  const file = $("materialFile").files[0];
-
-  message.style.color = "#c64e58";
-
-  if (!file) {
-    message.textContent = "कृपया PDF या Notes फाइल चुनें।";
-    return;
-  }
-
-  const allowedExtensions = /\.(pdf|doc|docx|ppt|pptx)$/i;
-
-  if (!allowedExtensions.test(file.name)) {
-    message.textContent = "केवल PDF, DOC, DOCX, PPT या PPTX फाइल चुनें।";
-    return;
-  }
-
-  if (file.size > 20 * 1024 * 1024) {
-    message.textContent = "फाइल का आकार 20 MB से कम रखें।";
-    return;
-  }
-
-  if (!currentUser || currentProfile?.role !== "owner_admin") {
-    message.textContent = "केवल Admin फाइल अपलोड कर सकता है।";
-    return;
-  }
-
-  const title = $("materialTitle").value.trim();
-  const course = $("materialCourse").value;
-  const subject = $("materialSubject").value.trim();
-  const description = $("materialDescription").value.trim();
-
-  if (!title || !course || !subject) {
-    message.textContent = "कृपया सभी जरूरी जानकारी भरें।";
-    return;
-  }
-
-  submit.disabled = true;
-  message.style.color = "#26845f";
-  message.textContent = "फाइल अपलोड हो रही है... कृपया प्रतीक्षा करें।";
-
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const filePath = `${currentUser.id}/${Date.now()}-${safeName}`;
-
-  try {
-    const { error: uploadError } = await supabase.storage
-      .from(BUCKET)
-      .upload(filePath, file, {
-        cacheControl: "3600",
-        upsert: false
-      });
-
-    if (uploadError) {
-      throw new Error("Storage Error: " + uploadError.message);
-    }
-
-    message.textContent = "फाइल अपलोड हो गई। अब जानकारी सेव हो रही है...";
-
-    const { error: insertError } = await supabase
-      .from("study_materials")
-      .insert({
-        title,
-        course,
-        subject,
-        description,
-        file_path: filePath,
-        uploaded_by: currentUser.id
-      });
-
-    if (insertError) {
-      throw new Error("Database Error: " + insertError.message);
-    }
-
-    message.style.color = "#26845f";
-    message.textContent = "सफलता! सामग्री अपलोड और सेव हो गई है।";
-
-    form.reset();
-
-    await loadAdminMaterials();
-    toast("Study Material सफलतापूर्वक अपलोड हो गया।");
-
-  } catch (error) {
-    console.error("Study Material Upload Error:", error);
-
-    message.style.color = "#c64e58";
-    message.textContent =
-      "अपलोड असफल: " + (error.message || "अज्ञात त्रुटि");
-
-  } finally {
-    submit.disabled = false;
-  }
-});
+  return `
+    <div class="material-item">
+      <h3>${typeLabel} — ${escapeHtml(item.title)}</h3>
+      <p>${escapeHtml(item.course)} • ${escapeHtml(item.subject)}</p>
+      <p>${escapeHtml(item.description || "")}</p>
+      <a href="${escapeHtml(getMaterialUrl(item.file_path))}"
+         target="_blank" rel="noopener">PDF खोलें / डाउनलोड करें →</a>
+    </div>
+  `;
+}
 
 // ADMIN MATERIAL LIST
 async function loadAdminMaterials() {
@@ -360,23 +359,122 @@ async function loadAdminMaterials() {
     return;
   }
 
-  box.innerHTML = data.map(item => `
-    <div class="material-item">
-      <h3>${escapeHtml(item.title)}</h3>
-      <p>${escapeHtml(item.course)} • ${escapeHtml(item.subject)}</p>
-      <p>${escapeHtml(item.description)}</p>
-      <a href="${escapeHtml(getMaterialUrl(item.file_path))}"
-         target="_blank" rel="noopener">PDF खोलें / डाउनलोड करें</a>
-    </div>
-  `).join("");
+  const notes = data.filter(item => item.material_type !== "test");
+  const tests = data.filter(item => item.material_type === "test");
+
+  box.innerHTML = `
+    <h3>📘 सभी Notes</h3>
+    ${notes.length ? notes.map(item => materialCard(item, true)).join("") : "<p>अभी कोई Notes नहीं है।</p>"}
+    <hr>
+    <h3>📝 सभी Tests</h3>
+    ${tests.length ? tests.map(item => materialCard(item, true)).join("") : "<p>अभी कोई Test नहीं है।</p>"}
+  `;
 }
 
 $("refreshMaterials").addEventListener("click", loadAdminMaterials);
 
+// ADMIN UPLOAD MATERIAL
+$("adminMaterialForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const message = $("materialUploadMessage");
+  const submit = form.querySelector('button[type="submit"]');
+  const file = $("materialFile").files[0];
+
+  message.style.color = "#c64e58";
+
+  if (!file) {
+    message.textContent = "कृपया फाइल चुनें।";
+    return;
+  }
+
+  if (!/\.(pdf|doc|docx|ppt|pptx)$/i.test(file.name)) {
+    message.textContent = "केवल PDF, DOC, DOCX, PPT या PPTX फाइल चुनें।";
+    return;
+  }
+
+  if (file.size > 20 * 1024 * 1024) {
+    message.textContent = "फाइल का आकार 20 MB से कम रखें।";
+    return;
+  }
+
+  if (!currentUser || currentProfile?.role !== "owner_admin") {
+    message.textContent = "केवल Admin फाइल अपलोड कर सकता है।";
+    return;
+  }
+
+  const title = $("materialTitle").value.trim();
+  const material_type = $("materialType").value;
+  const course = $("materialCourse").value;
+  const subject = $("materialSubject").value;
+  const description = $("materialDescription").value.trim();
+
+  if (!title || !material_type || !course || !subject) {
+    message.textContent = "कृपया सभी जरूरी जानकारी भरें।";
+    return;
+  }
+
+  submit.disabled = true;
+  message.style.color = "#26845f";
+  message.textContent = "फाइल अपलोड हो रही है...";
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const filePath = `${currentUser.id}/${Date.now()}-${safeName}`;
+
+  try {
+    const { error: uploadError } = await supabase.storage
+      .from(BUCKET)
+      .upload(filePath, file, {
+        cacheControl: "3600",
+        upsert: false
+      });
+
+    if (uploadError) {
+      throw new Error("Storage Error: " + uploadError.message);
+    }
+
+    const { error: insertError } = await supabase
+      .from("study_materials")
+      .insert({
+        title,
+        material_type,
+        course,
+        subject,
+        description,
+        file_path: filePath,
+        uploaded_by: currentUser.id
+      });
+
+    if (insertError) {
+      throw new Error("Database Error: " + insertError.message);
+    }
+
+    message.style.color = "#26845f";
+    message.textContent = "सफलता! सामग्री अपलोड हो गई।";
+
+    form.reset();
+    $("materialSubject").innerHTML = '<option value="">पहले कक्षा / कोर्स चुनें</option>';
+
+    await loadAdminMaterials();
+    toast("Study Material सफलतापूर्वक अपलोड हो गया।");
+
+  } catch (error) {
+    console.error("Material Upload Error:", error);
+    message.style.color = "#c64e58";
+    message.textContent = "अपलोड असफल: " + error.message;
+  } finally {
+    submit.disabled = false;
+  }
+});
+
 // STUDENT MATERIAL LIST
 async function loadStudentMaterials() {
-  const box = $("studentMaterialsList");
-  box.textContent = "Study Material लोड हो रहा है...";
+  const notesBox = $("studentNotesList");
+  const testsBox = $("studentTestsList");
+
+  notesBox.textContent = "Notes लोड हो रहे हैं...";
+  testsBox.textContent = "Tests लोड हो रहे हैं...";
 
   const { data, error } = await supabase
     .from("study_materials")
@@ -384,25 +482,21 @@ async function loadStudentMaterials() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    box.textContent = "लोड करने में समस्या: " + error.message;
+    notesBox.textContent = "लोड करने में समस्या: " + error.message;
+    testsBox.textContent = "लोड करने में समस्या: " + error.message;
     return;
   }
 
-  if (!data?.length) {
-    box.textContent = "अभी कोई Study Material उपलब्ध नहीं है।";
-    return;
-  }
+  const notes = (data || []).filter(item => item.material_type !== "test");
+  const tests = (data || []).filter(item => item.material_type === "test");
 
-  box.innerHTML = data.map(item => `
-    <div class="material-item">
-      <h3>📘 ${escapeHtml(item.title)}</h3>
-      <p>कक्षा: ${escapeHtml(item.course)}</p>
-      <p>विषय: ${escapeHtml(item.subject)}</p>
-      <p>${escapeHtml(item.description)}</p>
-      <a href="${escapeHtml(getMaterialUrl(item.file_path))}"
-         target="_blank" rel="noopener">PDF पढ़ें / डाउनलोड करें →</a>
-    </div>
-  `).join("");
+  notesBox.innerHTML = notes.length
+    ? notes.map(item => materialCard(item)).join("")
+    : "अभी कोई Notes उपलब्ध नहीं हैं।";
+
+  testsBox.innerHTML = tests.length
+    ? tests.map(item => materialCard(item)).join("")
+    : "अभी कोई Test उपलब्ध नहीं है।";
 }
 
 $("refreshStudentMaterials").addEventListener("click", loadStudentMaterials);
