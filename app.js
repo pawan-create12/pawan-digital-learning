@@ -19,11 +19,13 @@ $("year").textContent = new Date().getFullYear();
 function toast(message) {
   $("toast").textContent = message;
   $("toast").classList.add("show");
-  setTimeout(() => $("toast").classList.remove("show"), 3000);
+  setTimeout(() => $("toast").classList.remove("show"), 4000);
 }
 
 function show(view) {
-  ["welcomeView", "authView", "dashboardView"].forEach(id => $(id).classList.add("hidden"));
+  ["welcomeView", "authView", "dashboardView"].forEach(id => {
+    $(id).classList.add("hidden");
+  });
   $(view).classList.remove("hidden");
 }
 
@@ -50,17 +52,19 @@ function openAuth(role) {
   show("authView");
 }
 
-document.querySelectorAll("[data-open]").forEach(btn =>
-  btn.addEventListener("click", () => openAuth(btn.dataset.open))
-);
+document.querySelectorAll("[data-open]").forEach(btn => {
+  btn.addEventListener("click", () => openAuth(btn.dataset.open));
+});
 
 $("backHome").addEventListener("click", () => show("welcomeView"));
 $("loginTab").addEventListener("click", () => setAuthMode("login"));
+
 $("signupTab").addEventListener("click", () => {
   selectedRole = "student";
   setAuthMode("signup");
 });
 
+// LOGIN AND SIGNUP
 $("authForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -109,6 +113,7 @@ $("authForm").addEventListener("submit", async event => {
   }
 });
 
+// DASHBOARD
 async function loadDashboard(user) {
   currentUser = user;
 
@@ -123,7 +128,8 @@ async function loadDashboard(user) {
   currentProfile = profile;
 
   $("logoutBtn").classList.remove("hidden");
-  $("dashWelcome").textContent = `स्वागत है, ${profile.full_name || user.email}`;
+  $("dashWelcome").textContent =
+    `स्वागत है, ${profile.full_name || user.email}`;
 
   show("dashboardView");
 
@@ -141,7 +147,8 @@ async function loadDashboard(user) {
     $("roleBadge").textContent = "STUDENT";
     $("studentPanel").classList.remove("hidden");
     $("adminPanel").classList.add("hidden");
-    $("studentName").textContent = `नमस्ते, ${profile.full_name || "विद्यार्थी"}!`;
+    $("studentName").textContent =
+      `नमस्ते, ${profile.full_name || "विद्यार्थी"}!`;
 
     await loadMyAdmission();
     await loadStudentMaterials();
@@ -158,7 +165,7 @@ function escapeHtml(value) {
   }[c]));
 }
 
-// ADMISSION ADMIN LIST
+// ADMIN ADMISSION LIST
 async function loadAdminData() {
   const { data, error } = await supabase
     .from("admissions")
@@ -173,19 +180,23 @@ async function loadAdminData() {
   const rows = data || [];
 
   $("totalAdmissions").textContent = rows.length;
-  $("pendingAdmissions").textContent = rows.filter(x => x.status === "pending").length;
-  $("approvedAdmissions").textContent = rows.filter(x => x.status === "approved").length;
+  $("pendingAdmissions").textContent =
+    rows.filter(x => x.status === "pending").length;
+  $("approvedAdmissions").textContent =
+    rows.filter(x => x.status === "approved").length;
 
   const body = $("admissionRows");
 
   if (!rows.length) {
-    body.innerHTML = '<tr><td colspan="5" class="empty">अभी कोई आवेदन नहीं है।</td></tr>';
+    body.innerHTML =
+      '<tr><td colspan="5" class="empty">अभी कोई आवेदन नहीं है।</td></tr>';
     return;
   }
 
   body.innerHTML = rows.map(row => `
     <tr>
-      <td><b>${escapeHtml(row.student_name)}</b><br><small>${escapeHtml(row.father_name)}</small></td>
+      <td><b>${escapeHtml(row.student_name)}</b><br>
+      <small>${escapeHtml(row.father_name)}</small></td>
       <td>${escapeHtml(row.mobile)}</td>
       <td>${escapeHtml(row.course)}</td>
       <td><span class="role-badge">${escapeHtml(row.status.toUpperCase())}</span></td>
@@ -198,11 +209,11 @@ async function loadAdminData() {
     </tr>
   `).join("");
 
-  body.querySelectorAll("[data-status]").forEach(btn =>
+  body.querySelectorAll("[data-status]").forEach(btn => {
     btn.addEventListener("click", () =>
       updateAdmission(btn.dataset.id, btn.dataset.status)
-    )
-  );
+    );
+  });
 }
 
 async function updateAdmission(id, status) {
@@ -211,14 +222,24 @@ async function updateAdmission(id, status) {
     .update({ status })
     .eq("id", id);
 
-  if (error) toast(error.message);
-  else {
+  if (error) {
+    toast(error.message);
+  } else {
     toast("आवेदन की स्थिति अपडेट हो गई।");
     await loadAdminData();
   }
 }
 
 $("refreshAdmin").addEventListener("click", loadAdminData);
+
+// STORAGE PUBLIC URL
+function getMaterialUrl(filePath) {
+  const { data } = supabase.storage
+    .from(BUCKET)
+    .getPublicUrl(filePath);
+
+  return data.publicUrl;
+}
 
 // ADMIN UPLOAD STUDY MATERIAL
 $("adminMaterialForm").addEventListener("submit", async event => {
@@ -229,8 +250,17 @@ $("adminMaterialForm").addEventListener("submit", async event => {
   const submit = form.querySelector('button[type="submit"]');
   const file = $("materialFile").files[0];
 
+  message.style.color = "#c64e58";
+
   if (!file) {
-    message.textContent = "कृपया फाइल चुनें।";
+    message.textContent = "कृपया PDF या Notes फाइल चुनें।";
+    return;
+  }
+
+  const allowedExtensions = /\.(pdf|doc|docx|ppt|pptx)$/i;
+
+  if (!allowedExtensions.test(file.name)) {
+    message.textContent = "केवल PDF, DOC, DOCX, PPT या PPTX फाइल चुनें।";
     return;
   }
 
@@ -239,13 +269,24 @@ $("adminMaterialForm").addEventListener("submit", async event => {
     return;
   }
 
-  if (currentProfile?.role !== "owner_admin") {
+  if (!currentUser || currentProfile?.role !== "owner_admin") {
     message.textContent = "केवल Admin फाइल अपलोड कर सकता है।";
     return;
   }
 
+  const title = $("materialTitle").value.trim();
+  const course = $("materialCourse").value;
+  const subject = $("materialSubject").value.trim();
+  const description = $("materialDescription").value.trim();
+
+  if (!title || !course || !subject) {
+    message.textContent = "कृपया सभी जरूरी जानकारी भरें।";
+    return;
+  }
+
   submit.disabled = true;
-  message.textContent = "फाइल अपलोड हो रही है...";
+  message.style.color = "#26845f";
+  message.textContent = "फाइल अपलोड हो रही है... कृपया प्रतीक्षा करें।";
 
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const filePath = `${currentUser.id}/${Date.now()}-${safeName}`;
@@ -258,43 +299,46 @@ $("adminMaterialForm").addEventListener("submit", async event => {
         upsert: false
       });
 
-    if (uploadError) throw uploadError;
+    if (uploadError) {
+      throw new Error("Storage Error: " + uploadError.message);
+    }
+
+    message.textContent = "फाइल अपलोड हो गई। अब जानकारी सेव हो रही है...";
 
     const { error: insertError } = await supabase
       .from("study_materials")
       .insert({
-        title: $("materialTitle").value.trim(),
-        course: $("materialCourse").value,
-        subject: $("materialSubject").value.trim(),
-        description: $("materialDescription").value.trim(),
+        title,
+        course,
+        subject,
+        description,
         file_path: filePath,
         uploaded_by: currentUser.id
       });
 
-    if (insertError) throw insertError;
+    if (insertError) {
+      throw new Error("Database Error: " + insertError.message);
+    }
 
-    message.textContent = "सामग्री सफलतापूर्वक अपलोड हो गई।";
     message.style.color = "#26845f";
+    message.textContent = "सफलता! सामग्री अपलोड और सेव हो गई है।";
 
     form.reset();
+
     await loadAdminMaterials();
+    toast("Study Material सफलतापूर्वक अपलोड हो गया।");
 
   } catch (error) {
-    message.textContent = error.message || "अपलोड नहीं हो पाया।";
+    console.error("Study Material Upload Error:", error);
+
     message.style.color = "#c64e58";
+    message.textContent =
+      "अपलोड असफल: " + (error.message || "अज्ञात त्रुटि");
+
   } finally {
     submit.disabled = false;
   }
 });
-
-// GET PUBLIC FILE URL
-function getMaterialUrl(filePath) {
-  const { data } = supabase.storage
-    .from(BUCKET)
-    .getPublicUrl(filePath);
-
-  return data.publicUrl;
-}
 
 // ADMIN MATERIAL LIST
 async function loadAdminMaterials() {
@@ -307,7 +351,7 @@ async function loadAdminMaterials() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    box.textContent = error.message;
+    box.textContent = "लोड करने में समस्या: " + error.message;
     return;
   }
 
@@ -321,7 +365,8 @@ async function loadAdminMaterials() {
       <h3>${escapeHtml(item.title)}</h3>
       <p>${escapeHtml(item.course)} • ${escapeHtml(item.subject)}</p>
       <p>${escapeHtml(item.description)}</p>
-      <a href="${escapeHtml(getMaterialUrl(item.file_path))}" target="_blank" rel="noopener">PDF खोलें / डाउनलोड करें</a>
+      <a href="${escapeHtml(getMaterialUrl(item.file_path))}"
+         target="_blank" rel="noopener">PDF खोलें / डाउनलोड करें</a>
     </div>
   `).join("");
 }
@@ -339,7 +384,7 @@ async function loadStudentMaterials() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    box.textContent = error.message;
+    box.textContent = "लोड करने में समस्या: " + error.message;
     return;
   }
 
@@ -354,7 +399,8 @@ async function loadStudentMaterials() {
       <p>कक्षा: ${escapeHtml(item.course)}</p>
       <p>विषय: ${escapeHtml(item.subject)}</p>
       <p>${escapeHtml(item.description)}</p>
-      <a href="${escapeHtml(getMaterialUrl(item.file_path))}" target="_blank" rel="noopener">PDF पढ़ें / डाउनलोड करें →</a>
+      <a href="${escapeHtml(getMaterialUrl(item.file_path))}"
+         target="_blank" rel="noopener">PDF पढ़ें / डाउनलोड करें →</a>
     </div>
   `).join("");
 }
@@ -376,6 +422,7 @@ $("admissionForm").addEventListener("submit", async event => {
   const submit = form.querySelector('button[type="submit"]');
 
   submit.disabled = true;
+  message.textContent = "आवेदन जमा हो रहा है...";
 
   try {
     const { error } = await supabase
@@ -384,20 +431,21 @@ $("admissionForm").addEventListener("submit", async event => {
 
     if (error) throw error;
 
-    message.textContent = "आपका आवेदन सफलतापूर्वक जमा हो गया है।";
     message.style.color = "#26845f";
+    message.textContent = "आपका आवेदन सफलतापूर्वक जमा हो गया है।";
 
     form.reset();
     await loadMyAdmission();
 
   } catch (error) {
-    message.textContent = error.message;
     message.style.color = "#c64e58";
+    message.textContent = error.message || "आवेदन जमा नहीं हो पाया।";
   } finally {
     submit.disabled = false;
   }
 });
 
+// STUDENT ADMISSION STATUS
 async function loadMyAdmission() {
   const { data, error } = await supabase
     .from("admissions")
@@ -412,7 +460,8 @@ async function loadMyAdmission() {
   }
 
   if (!data?.length) {
-    $("myAdmission").textContent = "अभी कोई आवेदन जमा नहीं किया गया है।";
+    $("myAdmission").textContent =
+      "अभी कोई आवेदन जमा नहीं किया गया है।";
     return;
   }
 
@@ -437,9 +486,16 @@ $("logoutBtn").addEventListener("click", async () => {
 });
 
 // SESSION CHECK
-supabase.auth.getSession().then(({ data }) => {
+supabase.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    toast(error.message);
+    return;
+  }
+
   if (data.session) {
-    loadDashboard(data.session.user).catch(error => toast(error.message));
+    loadDashboard(data.session.user).catch(error => {
+      toast("Dashboard Error: " + error.message);
+    });
   }
 });
 
