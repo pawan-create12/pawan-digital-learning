@@ -323,6 +323,19 @@
 </div>
 
 <div id="toast" class="toast" role="status"></div>
-<script type="module" src="/app.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/sw.js")
+      .then(function (registration) {
+        console.log("Service Worker Registered:", registration.scope);
+      })
+      .catch(function (error) {
+        console.error("Service Worker Error:", error);
+      });
+  });
+}
+</script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>
