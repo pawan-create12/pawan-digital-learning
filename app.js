@@ -217,7 +217,11 @@ function updateSubjectOptions() {
 $("materialCourse").addEventListener("change", updateSubjectOptions);
 
 // STUDENT SUBJECT DROPDOWN
-$("studentSubject").addEventListener("change", renderStudentMaterials);
+$("studentSubject").addEventListener("change", () => {
+  renderStudentMaterials().catch(error => {
+    toast("सामग्री लोड नहीं हुई: " + error.message);
+  });
+});
 
 // DASHBOARD
 async function loadDashboard(user) {
@@ -355,7 +359,6 @@ async function loadAdminData() {
   $("approvedAdmissions").textContent =
     rows.filter(x => x.status === "approved").length;
 
-  // विद्यार्थी की वर्तमान कक्षा प्राप्त करें
   const studentIds = [...new Set(activeRows.map(x => x.student_id))];
   let profileMap = {};
 
@@ -454,7 +457,6 @@ async function updateAdmission(id, status) {
     return;
   }
 
-  // Approved होने पर विद्यार्थी की वर्तमान कक्षा सेट करें
   if (status === "approved") {
     const { error: profileError } = await supabase
       .from("profiles")
@@ -608,21 +610,23 @@ async function loadAdminHistory() {
   `).join("");
 }
 
-// STORAGE PUBLIC URL
-function getMaterialUrl(filePath) {
-  const { data } = supabase.storage
+// SECURE STORAGE URL — 5 MINUTES
+async function getMaterialUrl(filePath) {
+  const { data, error } = await supabase.storage
     .from(BUCKET)
-    .getPublicUrl(filePath);
+    .createSignedUrl(filePath, 300);
 
-  return data.publicUrl;
+  if (error) throw error;
+
+  return data.signedUrl;
 }
 
 // MATERIAL CARD
-function materialCard(item) {
+async function materialCard(item) {
   const typeLabel =
     item.material_type === "test" ? "📝 TEST" : "📘 NOTES";
 
-  const fileUrl = getMaterialUrl(item.file_path);
+  const fileUrl = await getMaterialUrl(item.file_path);
 
   return `
     <div class="material-item">
@@ -660,17 +664,24 @@ async function loadAdminMaterials() {
   const notes = data.filter(item => item.material_type !== "test");
   const tests = data.filter(item => item.material_type === "test");
 
-  box.innerHTML = `
-    <h3>📘 सभी Notes</h3>
-    ${notes.length
-      ? notes.map(item => materialCard(item)).join("")
-      : "<p>अभी कोई Notes नहीं है।</p>"}
-    <hr>
-    <h3>📝 सभी Tests</h3>
-    ${tests.length
-      ? tests.map(item => materialCard(item)).join("")
-      : "<p>अभी कोई Test नहीं है।</p>"}
-  `;
+  try {
+    const notesHtml = await Promise.all(notes.map(materialCard));
+    const testsHtml = await Promise.all(tests.map(materialCard));
+
+    box.innerHTML = `
+      <h3>📘 सभी Notes</h3>
+      ${notes.length
+        ? notesHtml.join("")
+        : "<p>अभी कोई Notes नहीं है।</p>"}
+      <hr>
+      <h3>📝 सभी Tests</h3>
+      ${tests.length
+        ? testsHtml.join("")
+        : "<p>अभी कोई Test नहीं है।</p>"}
+    `;
+  } catch (error) {
+    box.textContent = "PDF लिंक बनाने में समस्या: " + error.message;
+  }
 }
 
 $("refreshMaterials").addEventListener("click", loadAdminMaterials);
@@ -847,20 +858,6 @@ async function loadStudentMaterials() {
   notesBox.textContent = "Notes लोड हो रहे हैं...";
   testsBox.textContent = "Tests लोड हो रहे हैं...";
 
-  const { data, error } = await supabase
-    .from("study_materials")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    notesBox.textContent = "लोड करने में समस्या: " + error.message;
-    testsBox.textContent = "लोड करने में समस्या: " + error.message;
-    return;
-  }
-
-  studentMaterials = data || [];
-
-  // केवल Approved कक्षा / वर्तमान promoted कक्षा
   const approvedCourse = currentProfile?.current_course;
 
   courseSelect.innerHTML = "";
@@ -868,6 +865,8 @@ async function loadStudentMaterials() {
   subjectSelect.disabled = true;
 
   if (!approvedCourse) {
+    studentMaterials = [];
+
     courseSelect.innerHTML =
       '<option value="">अभी कोई Approved कक्षा नहीं है</option>';
 
@@ -882,7 +881,6 @@ async function loadStudentMaterials() {
   courseOption.value = approvedCourse;
   courseOption.textContent = approvedCourse;
   courseSelect.appendChild(courseOption);
-
   courseSelect.value = approvedCourse;
 
   fillSubjectDropdown(
@@ -893,12 +891,26 @@ async function loadStudentMaterials() {
 
   subjectSelect.disabled = false;
 
+  const { data, error } = await supabase
+    .from("study_materials")
+    .select("*")
+    .eq("course", approvedCourse)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    notesBox.textContent = "लोड करने में समस्या: " + error.message;
+    testsBox.textContent = "लोड करने में समस्या: " + error.message;
+    return;
+  }
+
+  studentMaterials = data || [];
+
   notesBox.textContent = "अब अपना विषय चुनें।";
   testsBox.textContent = "अब अपना विषय चुनें।";
 }
 
 // FILTER AND DISPLAY SELECTED SUBJECT MATERIAL
-function renderStudentMaterials() {
+async function renderStudentMaterials() {
   const course = currentProfile?.current_course;
   const subject = $("studentSubject").value;
 
@@ -923,13 +935,25 @@ function renderStudentMaterials() {
     item => item.material_type === "test"
   );
 
-  notesBox.innerHTML = notes.length
-    ? notes.map(item => materialCard(item)).join("")
-    : "इस विषय के Notes अभी उपलब्ध नहीं हैं।";
+  notesBox.textContent = "Notes लोड हो रहे हैं...";
+  testsBox.textContent = "Tests लोड हो रहे हैं...";
 
-  testsBox.innerHTML = tests.length
-    ? tests.map(item => materialCard(item)).join("")
-    : "इस विषय के Tests अभी उपलब्ध नहीं हैं।";
+  try {
+    const notesHtml = await Promise.all(notes.map(materialCard));
+    const testsHtml = await Promise.all(tests.map(materialCard));
+
+    notesBox.innerHTML = notes.length
+      ? notesHtml.join("")
+      : "इस विषय के Notes अभी उपलब्ध नहीं हैं।";
+
+    testsBox.innerHTML = tests.length
+      ? testsHtml.join("")
+      : "इस विषय के Tests अभी उपलब्ध नहीं हैं।";
+
+  } catch (error) {
+    notesBox.textContent = "Notes लोड नहीं हुए: " + error.message;
+    testsBox.textContent = "Tests लोड नहीं हुए: " + error.message;
+  }
 }
 
 // STUDENT PROMOTION HISTORY
@@ -994,7 +1018,6 @@ $("admissionForm").addEventListener("submit", async event => {
   message.textContent = "आवेदन जमा हो रहा है...";
 
   try {
-    // Approved विद्यार्थी दोबारा आवेदन नहीं कर सकता
     const { data: oldRecords, error: checkError } = await supabase
       .from("admissions")
       .select("id,status")
