@@ -1,12 +1,21 @@
+
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
-  "display": "standalone",
+  "id": "/",
   "name": "Pawan Digital Learning",
-  "orientation": "any",
-  "scope": "/",
-  "short_name": "Pawan learning",
+  "short_name": "Pawan Learning",
+  "description": "Online Study Material, Notes and Tests",
   "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
   "theme_color": "#4f46e5",
-  "description": "Online Study Material, Notes and Tests"
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
