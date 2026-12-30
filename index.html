@@ -265,6 +265,52 @@
     <div id="myAdmission" class="empty">अभी कोई आवेदन जमा नहीं किया गया है।</div>
   </div>
 
+  <!-- STUDENT STUDY MATERIAL FILTER -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>📚 मेरी पढ़ाई</h2>
+        <p>अपनी कक्षा और विषय चुनकर पढ़ाई शुरू करें।</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <label>कक्षा / कोर्स चुनें *
+        <select id="studentCourse">
+          <option value="">कक्षा चुनें</option>
+          <option>कक्षा 9</option>
+          <option>कक्षा 10</option>
+          <option>कक्षा 11</option>
+          <option>कक्षा 12</option>
+          <option>CTET Paper-I</option>
+          <option>CTET Paper-II</option>
+          <option>UPTET Paper-I</option>
+          <option>UPTET Paper-II</option>
+        </select>
+      </label>
+
+      <label>विषय चुनें *
+        <select id="studentSubject" disabled>
+          <option value="">पहले कक्षा चुनें</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>📘 Study Notes</h2>
+    <div id="studentNotesList" class="empty">
+      पहले कक्षा और विषय चुनें।
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>📝 Test Papers</h2>
+    <div id="studentTestsList" class="empty">
+      पहले कक्षा और विषय चुनें।
+    </div>
+  </div>
+
 
 </div>
 </section>
