@@ -602,7 +602,7 @@ $("couponAdminForm").addEventListener("submit", async event => {
   }
 
   message.textContent = "Coupon सफलतापूर्वक सेव हो गया।";
-  $("adminCouponForm").reset();
+  $("couponAdminForm").reset();
   $("adminCouponActive").value = "true";
   await loadAdminCoupons();
 });
@@ -747,7 +747,95 @@ $("adminMaterialForm").addEventListener("submit", async event => {
   }
 });
 
-// STUDENT COUPON PREVIEW
+// =====================================
+// UPI APP SELECTOR
+// =====================================
+
+function createUpiAppSelector(params) {
+  const payButton = $("upiPayButton");
+  let selector = $("upiAppSelector");
+
+  if (!selector) {
+    selector = document.createElement("div");
+    selector.id = "upiAppSelector";
+
+    selector.style.cssText = `
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:14px;
+      padding:12px;
+      border:1px solid #ddd;
+      border-radius:10px;
+    `;
+
+    payButton.insertAdjacentElement("afterend", selector);
+  }
+
+  selector.innerHTML = `
+    <p style="width:100%;font-weight:600;margin:5px 0;">
+      भुगतान करने के लिए अपना UPI ऐप चुनें:
+    </p>
+
+    <button type="button"
+      class="btn btn-outline btn-sm"
+      data-upi="gpay">
+      Google Pay
+    </button>
+
+    <button type="button"
+      class="btn btn-outline btn-sm"
+      data-upi="phonepe">
+      PhonePe
+    </button>
+
+    <button type="button"
+      class="btn btn-outline btn-sm"
+      data-upi="paytm">
+      Paytm
+    </button>
+
+    <button type="button"
+      class="btn btn-outline btn-sm"
+      data-upi="other">
+      अन्य UPI ऐप
+    </button>
+
+    <p style="width:100%;font-size:12px;margin:5px 0;color:#777;">
+      ऐप खुलने के बाद भुगतान पूरा करें और वेबसाइट पर वापस आकर Transaction ID भरें।
+    </p>
+  `;
+
+  const packages = {
+    gpay: "com.google.android.apps.nbu.paisa.user",
+    phonepe: "com.phonepe.app",
+    paytm: "net.one97.paytm"
+  };
+
+  selector.querySelectorAll("[data-upi]").forEach(button => {
+    button.addEventListener("click", () => {
+      const app = button.dataset.upi;
+      const query = params.toString();
+
+      if (app === "other") {
+        // अन्य UPI ऐप के लिए सामान्य UPI लिंक
+        window.location.href = "upi://pay?" + query;
+        return;
+      }
+
+      const packageName = packages[app];
+
+      // चुने हुए Android UPI ऐप को खोलने का प्रयास
+      const intentUrl =
+        `intent://pay?${query}` +
+        `#Intent;scheme=upi;package=${packageName};end`;
+
+      window.location.href = intentUrl;
+    });
+  });
+}
+
+// STUDENT COUPON PREVIEW AND PAYMENT DISPLAY
 function updatePaymentDisplay() {
   $("feeAmount").textContent = "100";
   $("discountAmount").textContent = String(discountAmount);
@@ -758,26 +846,39 @@ function updatePaymentDisplay() {
   const transaction = $("transactionId");
   const payButton = $("upiPayButton");
 
+  let selector = $("upiAppSelector");
+
   if (payableAmount === 0) {
     upiArea.classList.add("hidden");
     freeMessage.classList.remove("hidden");
+
     transaction.required = false;
     transaction.value = "";
-  } else {
-    upiArea.classList.remove("hidden");
-    freeMessage.classList.add("hidden");
-    transaction.required = true;
 
-    const params = new URLSearchParams({
-      pa: UPI_ID,
-      pn: UPI_NAME,
-      am: String(payableAmount),
-      cu: "INR",
-      tn: "Admission Fee"
-    });
-    payButton.href = "upi://pay?" + params.toString();
-    payButton.textContent = `UPI से भुगतान करें ₹${payableAmount}`;
+    if (selector) selector.remove();
+
+    payButton.classList.add("hidden");
+    return;
   }
+
+  upiArea.classList.remove("hidden");
+  freeMessage.classList.add("hidden");
+
+  transaction.required = true;
+
+  const params = new URLSearchParams({
+    pa: UPI_ID,
+    pn: UPI_NAME,
+    am: String(payableAmount),
+    cu: "INR",
+    tn: "Admission Fee"
+  });
+
+  // पुराने सामान्य UPI बटन को छिपाएँ
+  payButton.classList.add("hidden");
+
+  // चार UPI ऐप के विकल्प बनाएँ
+  createUpiAppSelector(params);
 }
 
 async function applyStudentCoupon() {
