@@ -25,7 +25,6 @@
 </header>
 
 <main>
-
 <section id="welcomeView" class="hero-grid">
   <div class="hero-copy">
     <span class="eyebrow">LEARN • PRACTICE • ACHIEVE</span>
@@ -90,7 +89,6 @@
 </section>
 
 <section id="dashboardView" class="dashboard hidden">
-
 <div class="dash-heading">
   <div>
     <span class="eyebrow">PAWAN DIGITAL LEARNING</span>
@@ -102,7 +100,6 @@
 
 <!-- ADMIN PANEL -->
 <div id="adminPanel" class="hidden">
-
   <div class="stats-grid">
     <div class="stat-card"><span>कुल आवेदन</span><b id="totalAdmissions">0</b><small>सभी एडमिशन आवेदन</small></div>
     <div class="stat-card"><span>लंबित आवेदन</span><b id="pendingAdmissions">0</b><small>समीक्षा आवश्यक</small></div>
@@ -111,78 +108,103 @@
 
   <div class="panel">
     <div class="panel-head">
-      <div><h2>Admission Applications</h2><p>विद्यार्थियों के आवेदन देखें और निर्णय लें।</p></div>
+      <div><h2>Admission Applications & Payment</h2><p>पहले भुगतान Verify करें, फिर Admission Approve करें।</p></div>
       <button id="refreshAdmin" class="btn btn-outline btn-sm">↻ Refresh</button>
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>विद्यार्थी</th><th>मोबाइल</th><th>कक्षा / कोर्स</th><th>स्थिति</th><th>कार्रवाई</th></tr></thead>
-        <tbody id="admissionRows"><tr><td colspan="5" class="empty">अभी कोई आवेदन नहीं है।</td></tr></tbody>
+        <thead>
+          <tr>
+            <th>विद्यार्थी</th><th>मोबाइल</th><th>कक्षा</th>
+            <th>फीस / छूट</th><th>Transaction ID</th>
+            <th>भुगतान</th><th>एडमिशन</th><th>कार्रवाई</th>
+          </tr>
+        </thead>
+        <tbody id="admissionRows">
+          <tr><td colspan="8" class="empty">अभी कोई आवेदन नहीं है।</td></tr>
+        </tbody>
       </table>
     </div>
   </div>
 
-<!-- ADMIN STUDY MATERIAL UPLOAD -->
-<div class="panel">
-  <div class="panel-head">
-    <div>
-      <h2>📚 Study Material Upload</h2>
-      <p>Notes और Test अलग-अलग अपलोड करें।</p>
+  <!-- COUPON MANAGEMENT -->
+  <div class="panel">
+    <div class="panel-head">
+      <div><h2>🎟️ Coupon Management</h2><p>अधिकतम दो Coupon Slots। यहाँ से कूपन बनाएँ या बदलें।</p></div>
     </div>
+    <form id="couponAdminForm" class="form-grid">
+      <label>Coupon Slot
+        <select id="couponSlot">
+          <option value="1">Coupon Slot 1</option>
+          <option value="2">Coupon Slot 2</option>
+        </select>
+      </label>
+      <label>Coupon Code
+        <input id="adminCouponCode" required maxlength="30" placeholder="जैसे PAWAN50" />
+      </label>
+      <label>Discount
+        <select id="adminCouponDiscount">
+          <option value="50">50% Discount</option>
+          <option value="100">100% Discount</option>
+        </select>
+      </label>
+      <label>स्थिति
+        <select id="adminCouponActive">
+          <option value="true">Active</option>
+          <option value="false">Inactive</option>
+        </select>
+      </label>
+      <div class="span-two">
+        <button class="btn btn-primary" type="submit">Save Coupon</button>
+        <p id="couponAdminMessage" class="message"></p>
+      </div>
+    </form>
+    <div id="adminCouponList" class="empty">Coupon सूची लोड हो रही है...</div>
   </div>
 
-  <form id="adminMaterialForm" class="form-grid">
-
-    <label>सामग्री का नाम *
-      <input id="materialTitle" required placeholder="जैसे गणित अध्याय 1" />
-    </label>
-
-    <label>सामग्री का प्रकार *
-      <select id="materialType" required>
-        <option value="notes">Notes Upload</option>
-        <option value="test">Test Upload</option>
-      </select>
-    </label>
-
-    <label>कक्षा / कोर्स *
-      <select id="materialCourse" required>
-        <option value="">चुनें</option>
-        <option>कक्षा 9</option>
-        <option>कक्षा 10</option>
-        <option>कक्षा 11</option>
-        <option>कक्षा 12</option>
-        <option>CTET Paper-I</option>
-        <option>CTET Paper-II</option>
-        <option>UPTET Paper-I</option>
-        <option>UPTET Paper-II</option>
-        <option>अन्य प्रतियोगी परीक्षा</option>
-      </select>
-    </label>
-
-    <label>विषय *
-      <select id="materialSubject" required>
-        <option value="">पहले कक्षा / कोर्स चुनें</option>
-      </select>
-    </label>
-
-    <label class="span-two">विवरण
-      <input id="materialDescription" placeholder="सामग्री के बारे में जानकारी" />
-    </label>
-
-    <label class="span-two">PDF / Document फाइल *
-      <input id="materialFile" type="file"
-        accept=".pdf,.doc,.docx,.ppt,.pptx" required />
-    </label>
-
-    <div class="span-two">
-      <button class="btn btn-primary" type="submit">Upload Material ↑</button>
-      <p id="materialUploadMessage" class="message"></p>
+  <!-- ADMIN STUDY MATERIAL UPLOAD -->
+  <div class="panel">
+    <div class="panel-head">
+      <div><h2>📚 Study Material Upload</h2><p>Notes और Test अलग-अलग अपलोड करें।</p></div>
     </div>
+    <form id="adminMaterialForm" class="form-grid">
+      <label>सामग्री का नाम *
+        <input id="materialTitle" required placeholder="जैसे गणित अध्याय 1" />
+      </label>
+      <label>सामग्री का प्रकार *
+        <select id="materialType" required>
+          <option value="notes">Notes Upload</option>
+          <option value="test">Test Upload</option>
+        </select>
+      </label>
+      <label>कक्षा / कोर्स *
+        <select id="materialCourse" required>
+          <option value="">चुनें</option>
+          <option>कक्षा 9</option><option>कक्षा 10</option>
+          <option>कक्षा 11</option><option>कक्षा 12</option>
+          <option>CTET Paper-I</option><option>CTET Paper-II</option>
+          <option>UPTET Paper-I</option><option>UPTET Paper-II</option>
+          <option>अन्य प्रतियोगी परीक्षा</option>
+        </select>
+      </label>
+      <label>विषय *
+        <select id="materialSubject" required>
+          <option value="">पहले कक्षा / कोर्स चुनें</option>
+        </select>
+      </label>
+      <label class="span-two">विवरण
+        <input id="materialDescription" placeholder="सामग्री के बारे में जानकारी" />
+      </label>
+      <label class="span-two">PDF / Document फाइल *
+        <input id="materialFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" required />
+      </label>
+      <div class="span-two">
+        <button class="btn btn-primary" type="submit">Upload Material ↑</button>
+        <p id="materialUploadMessage" class="message"></p>
+      </div>
+    </form>
+  </div>
 
-  </form>
-</div>
-
-  <!-- ADMIN MATERIAL LIST -->
   <div class="panel">
     <div class="panel-head">
       <div><h2>Uploaded Study Materials</h2><p>अपलोड की गई सामग्री।</p></div>
@@ -190,12 +212,10 @@
     </div>
     <div id="adminMaterialsList" class="empty">अभी कोई सामग्री अपलोड नहीं हुई है।</div>
   </div>
-
 </div>
 
 <!-- STUDENT PANEL -->
 <div id="studentPanel" class="hidden">
-
   <div class="student-welcome">
     <div>
       <span class="eyebrow">STUDENT PORTAL</span>
@@ -207,7 +227,7 @@
 
   <div class="panel admission-panel">
     <div class="panel-head">
-      <div><h2>ऑनलाइन एडमिशन फॉर्म</h2><p>अपनी सही जानकारी भरें। आवेदन Admin के पास जाएगा।</p></div>
+      <div><h2>ऑनलाइन एडमिशन फॉर्म</h2><p>फॉर्म भरें, कूपन लगाएँ और भुगतान करें।</p></div>
       <span class="form-tag">ADMISSION</span>
     </div>
 
@@ -236,12 +256,9 @@
       <label>वर्तमान कक्षा / कोर्स *
         <select name="course" required>
           <option value="">चुनें</option>
-          <option>कक्षा 9</option>
-          <option>कक्षा 10</option>
-          <option>कक्षा 11</option>
-          <option>कक्षा 12</option>
-          <option>CTET</option>
-          <option>UPTET</option>
+          <option>कक्षा 9</option><option>कक्षा 10</option>
+          <option>कक्षा 11</option><option>कक्षा 12</option>
+          <option>CTET</option><option>UPTET</option>
           <option>अन्य प्रतियोगी परीक्षा</option>
         </select>
       </label>
@@ -251,8 +268,48 @@
       <label class="span-two">पूरा पता *
         <textarea name="address" required rows="3" placeholder="ग्राम, पोस्ट, ब्लॉक, जिला"></textarea>
       </label>
+
+      <!-- PAYMENT SECTION -->
+      <div class="span-two panel">
+        <h3>💳 Admission Fee Payment</h3>
+        <p>सामान्य एडमिशन फीस: ₹100</p>
+        <label>Coupon Code
+          <input id="couponCode" maxlength="30" placeholder="कूपन कोड डालें (वैकल्पिक)" />
+        </label>
+        <button type="button" id="applyCoupon" class="btn btn-outline">Apply Coupon</button>
+        <p id="couponMessage" class="message"></p>
+
+        <p>फीस: ₹<b id="feeAmount">100</b></p>
+        <p>छूट: ₹<b id="discountAmount">0</b></p>
+        <h3>देय राशि: ₹<b id="payableAmount">100</b></h3>
+
+        <div id="upiPaymentArea">
+          <p><b>UPI ID:</b> 7318149172@ybl</p>
+          <a id="upiPayButton" class="btn btn-primary"
+             href="upi://pay?pa=7318149172@ybl&pn=Pawan%20Digital%20Learning&am=100&cu=INR&tn=Admission%20Fee">
+             UPI से भुगतान करें ₹100
+          </a>
+          <p class="small-note">भुगतान करने के बाद UPI ऐप से Transaction ID लेकर नीचे भरें।</p>
+          <label>UPI Transaction ID *
+            <input id="transactionId" inputmode="text" maxlength="100"
+              placeholder="UPI Transaction ID डालें" />
+          </label>
+        </div>
+
+        <div id="freeAdmissionMessage" class="message hidden">
+          100% Coupon लागू है। आपको कोई भुगतान नहीं करना है।
+        </div>
+
+        <div class="panel">
+          <h3>Online Payment Gateway</h3>
+          <button type="button" id="razorpaySoon" class="btn btn-outline">
+            Razorpay — Coming Soon
+          </button>
+        </div>
+      </div>
+
       <div class="span-two">
-        <button class="btn btn-primary" type="submit">आवेदन जमा करें →</button>
+        <button class="btn btn-primary" type="submit">भुगतान विवरण सहित आवेदन जमा करें →</button>
         <p id="admissionMessage" class="message"></p>
       </div>
     </form>
@@ -260,35 +317,19 @@
 
   <div class="panel">
     <div class="panel-head">
-      <div><h2>मेरा एडमिशन स्टेटस</h2><p>आपके आवेदन की वर्तमान स्थिति।</p></div>
+      <div><h2>मेरा एडमिशन स्टेटस</h2><p>आपके आवेदन और भुगतान की वर्तमान स्थिति।</p></div>
     </div>
     <div id="myAdmission" class="empty">अभी कोई आवेदन जमा नहीं किया गया है।</div>
   </div>
 
-  <!-- STUDENT STUDY MATERIAL FILTER -->
   <div class="panel">
     <div class="panel-head">
-      <div>
-        <h2>📚 मेरी पढ़ाई</h2>
-        <p>अपनी कक्षा और विषय चुनकर पढ़ाई शुरू करें।</p>
-      </div>
+      <div><h2>📚 मेरी पढ़ाई</h2><p>अपनी कक्षा और विषय चुनकर पढ़ाई शुरू करें।</p></div>
     </div>
-
     <div class="form-grid">
       <label>कक्षा / कोर्स चुनें *
-        <select id="studentCourse">
-          <option value="">कक्षा चुनें</option>
-          <option>कक्षा 9</option>
-          <option>कक्षा 10</option>
-          <option>कक्षा 11</option>
-          <option>कक्षा 12</option>
-          <option>CTET Paper-I</option>
-          <option>CTET Paper-II</option>
-          <option>UPTET Paper-I</option>
-          <option>UPTET Paper-II</option>
-        </select>
+        <select id="studentCourse"><option value="">कक्षा चुनें</option></select>
       </label>
-
       <label>विषय चुनें *
         <select id="studentSubject" disabled>
           <option value="">पहले कक्षा चुनें</option>
@@ -299,19 +340,12 @@
 
   <div class="panel">
     <h2>📘 Study Notes</h2>
-    <div id="studentNotesList" class="empty">
-      पहले कक्षा और विषय चुनें।
-    </div>
+    <div id="studentNotesList" class="empty">पहले कक्षा और विषय चुनें।</div>
   </div>
-
   <div class="panel">
     <h2>📝 Test Papers</h2>
-    <div id="studentTestsList" class="empty">
-      पहले कक्षा और विषय चुनें।
-    </div>
+    <div id="studentTestsList" class="empty">पहले कक्षा और विषय चुनें।</div>
   </div>
-
-
 </div>
 </section>
 </main>
@@ -323,19 +357,6 @@
 </div>
 
 <div id="toast" class="toast" role="status"></div>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("/sw.js")
-      .then(function (registration) {
-        console.log("Service Worker Registered:", registration.scope);
-      })
-      .catch(function (error) {
-        console.error("Service Worker Error:", error);
-      });
-  });
-}
-</script>
-  <script type="module" src="/app.js"></script>
+<script type="module" src="/app.js"></script>
 </body>
 </html>
