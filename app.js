@@ -13,6 +13,7 @@ let authMode = "login";
 let selectedRole = "student";
 let currentUser = null;
 let currentProfile = null;
+let studentMaterials = [];
 
 $("year").textContent = new Date().getFullYear();
 
@@ -178,23 +179,53 @@ const subjectLists = {
   ]
 };
 
-// DYNAMIC SUBJECT DROPDOWN
-function updateSubjectOptions() {
-  const course = $("materialCourse").value;
-  const subjectSelect = $("materialSubject");
+// COMMON SUBJECT DROPDOWN FUNCTION
+function fillSubjectDropdown(select, course, placeholder) {
   const subjects = subjectLists[course] || [];
 
-  subjectSelect.innerHTML = '<option value="">विषय चुनें</option>';
+  select.innerHTML = `<option value="">${placeholder}</option>`;
 
   subjects.forEach(subject => {
     const option = document.createElement("option");
     option.value = subject;
     option.textContent = subject;
-    subjectSelect.appendChild(option);
+    select.appendChild(option);
   });
 }
 
+// ADMIN SUBJECT DROPDOWN
+function updateSubjectOptions() {
+  fillSubjectDropdown(
+    $("materialSubject"),
+    $("materialCourse").value,
+    "विषय चुनें"
+  );
+}
+
 $("materialCourse").addEventListener("change", updateSubjectOptions);
+
+// STUDENT COURSE DROPDOWN
+$("studentCourse").addEventListener("change", () => {
+  const course = $("studentCourse").value;
+  const subjectSelect = $("studentSubject");
+
+  fillSubjectDropdown(
+    subjectSelect,
+    course,
+    "विषय चुनें"
+  );
+
+  subjectSelect.disabled = !course;
+
+  $("studentNotesList").textContent =
+    course ? "अब विषय चुनें।" : "पहले कक्षा और विषय चुनें।";
+
+  $("studentTestsList").textContent =
+    course ? "अब विषय चुनें।" : "पहले कक्षा और विषय चुनें।";
+});
+
+// STUDENT SUBJECT DROPDOWN
+$("studentSubject").addEventListener("change", renderStudentMaterials);
 
 // DASHBOARD
 async function loadDashboard(user) {
@@ -230,6 +261,7 @@ async function loadDashboard(user) {
     $("roleBadge").textContent = "STUDENT";
     $("studentPanel").classList.remove("hidden");
     $("adminPanel").classList.add("hidden");
+
     $("studentName").textContent =
       `नमस्ते, ${profile.full_name || "विद्यार्थी"}!`;
 
@@ -238,6 +270,7 @@ async function loadDashboard(user) {
   }
 }
 
+// HTML SECURITY
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
     "&": "&amp;",
@@ -325,16 +358,21 @@ function getMaterialUrl(filePath) {
 }
 
 // MATERIAL CARD
-function materialCard(item, admin = false) {
-  const typeLabel = item.material_type === "test" ? "📝 TEST" : "📘 NOTES";
+function materialCard(item) {
+  const typeLabel =
+    item.material_type === "test" ? "📝 TEST" : "📘 NOTES";
+
+  const fileUrl = getMaterialUrl(item.file_path);
 
   return `
     <div class="material-item">
       <h3>${typeLabel} — ${escapeHtml(item.title)}</h3>
       <p>${escapeHtml(item.course)} • ${escapeHtml(item.subject)}</p>
       <p>${escapeHtml(item.description || "")}</p>
-      <a href="${escapeHtml(getMaterialUrl(item.file_path))}"
-         target="_blank" rel="noopener">PDF खोलें / डाउनलोड करें →</a>
+      <a href="${escapeHtml(fileUrl)}"
+         target="_blank" rel="noopener">
+         PDF खोलें / डाउनलोड करें →
+      </a>
     </div>
   `;
 }
@@ -364,10 +402,16 @@ async function loadAdminMaterials() {
 
   box.innerHTML = `
     <h3>📘 सभी Notes</h3>
-    ${notes.length ? notes.map(item => materialCard(item, true)).join("") : "<p>अभी कोई Notes नहीं है।</p>"}
+    ${notes.length
+      ? notes.map(item => materialCard(item)).join("")
+      : "<p>अभी कोई Notes नहीं है।</p>"}
+
     <hr>
+
     <h3>📝 सभी Tests</h3>
-    ${tests.length ? tests.map(item => materialCard(item, true)).join("") : "<p>अभी कोई Test नहीं है।</p>"}
+    ${tests.length
+      ? tests.map(item => materialCard(item)).join("")
+      : "<p>अभी कोई Test नहीं है।</p>"}
   `;
 }
 
@@ -390,7 +434,8 @@ $("adminMaterialForm").addEventListener("submit", async event => {
   }
 
   if (!/\.(pdf|doc|docx|ppt|pptx)$/i.test(file.name)) {
-    message.textContent = "केवल PDF, DOC, DOCX, PPT या PPTX फाइल चुनें।";
+    message.textContent =
+      "केवल PDF, DOC, DOCX, PPT या PPTX फाइल चुनें।";
     return;
   }
 
@@ -422,6 +467,8 @@ $("adminMaterialForm").addEventListener("submit", async event => {
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const filePath = `${currentUser.id}/${Date.now()}-${safeName}`;
 
+  let uploaded = false;
+
   try {
     const { error: uploadError } = await supabase.storage
       .from(BUCKET)
@@ -433,6 +480,8 @@ $("adminMaterialForm").addEventListener("submit", async event => {
     if (uploadError) {
       throw new Error("Storage Error: " + uploadError.message);
     }
+
+    uploaded = true;
 
     const { error: insertError } = await supabase
       .from("study_materials")
@@ -454,15 +503,22 @@ $("adminMaterialForm").addEventListener("submit", async event => {
     message.textContent = "सफलता! सामग्री अपलोड हो गई।";
 
     form.reset();
-    $("materialSubject").innerHTML = '<option value="">पहले कक्षा / कोर्स चुनें</option>';
+    $("materialSubject").innerHTML =
+      '<option value="">पहले कक्षा / कोर्स चुनें</option>';
 
     await loadAdminMaterials();
     toast("Study Material सफलतापूर्वक अपलोड हो गया।");
 
   } catch (error) {
     console.error("Material Upload Error:", error);
+
+    if (uploaded) {
+      console.warn("फाइल Storage में अपलोड हो चुकी है; Database में जाँच करें।");
+    }
+
     message.style.color = "#c64e58";
     message.textContent = "अपलोड असफल: " + error.message;
+
   } finally {
     submit.disabled = false;
   }
@@ -487,19 +543,51 @@ async function loadStudentMaterials() {
     return;
   }
 
-  const notes = (data || []).filter(item => item.material_type !== "test");
-  const tests = (data || []).filter(item => item.material_type === "test");
+  studentMaterials = data || [];
+
+  $("studentCourse").value = "";
+  $("studentSubject").innerHTML =
+    '<option value="">पहले कक्षा चुनें</option>';
+  $("studentSubject").disabled = true;
+
+  notesBox.textContent = "पहले कक्षा और विषय चुनें।";
+  testsBox.textContent = "पहले कक्षा और विषय चुनें।";
+}
+
+// FILTER AND DISPLAY SELECTED SUBJECT MATERIAL
+function renderStudentMaterials() {
+  const course = $("studentCourse").value;
+  const subject = $("studentSubject").value;
+
+  const notesBox = $("studentNotesList");
+  const testsBox = $("studentTestsList");
+
+  if (!course || !subject) {
+    notesBox.textContent = "पहले कक्षा और विषय चुनें।";
+    testsBox.textContent = "पहले कक्षा और विषय चुनें।";
+    return;
+  }
+
+  const selected = studentMaterials.filter(item =>
+    item.course === course && item.subject === subject
+  );
+
+  const notes = selected.filter(
+    item => item.material_type !== "test"
+  );
+
+  const tests = selected.filter(
+    item => item.material_type === "test"
+  );
 
   notesBox.innerHTML = notes.length
     ? notes.map(item => materialCard(item)).join("")
-    : "अभी कोई Notes उपलब्ध नहीं हैं।";
+    : "इस विषय के Notes अभी उपलब्ध नहीं हैं।";
 
   testsBox.innerHTML = tests.length
     ? tests.map(item => materialCard(item)).join("")
-    : "अभी कोई Test उपलब्ध नहीं है।";
+    : "इस विषय के Tests अभी उपलब्ध नहीं हैं।";
 }
-
-$("refreshStudentMaterials").addEventListener("click", loadStudentMaterials);
 
 // STUDENT ADMISSION FORM
 $("admissionForm").addEventListener("submit", async event => {
@@ -526,14 +614,17 @@ $("admissionForm").addEventListener("submit", async event => {
     if (error) throw error;
 
     message.style.color = "#26845f";
-    message.textContent = "आपका आवेदन सफलतापूर्वक जमा हो गया है।";
+    message.textContent =
+      "आपका आवेदन सफलतापूर्वक जमा हो गया है।";
 
     form.reset();
     await loadMyAdmission();
 
   } catch (error) {
     message.style.color = "#c64e58";
-    message.textContent = error.message || "आवेदन जमा नहीं हो पाया।";
+    message.textContent =
+      error.message || "आवेदन जमा नहीं हो पाया।";
+
   } finally {
     submit.disabled = false;
   }
@@ -572,9 +663,17 @@ async function loadMyAdmission() {
 
 // LOGOUT
 $("logoutBtn").addEventListener("click", async () => {
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    toast(error.message);
+    return;
+  }
+
   currentUser = null;
   currentProfile = null;
+  studentMaterials = [];
+
   $("logoutBtn").classList.add("hidden");
   show("welcomeView");
 });
@@ -597,6 +696,7 @@ supabase.auth.onAuthStateChange((_event, session) => {
   if (!session) {
     currentUser = null;
     currentProfile = null;
+    studentMaterials = [];
     $("logoutBtn").classList.add("hidden");
   }
 });
